@@ -55,6 +55,41 @@ Currently in Phase 1: Environment and Accounts Setup.
 
 API keys, webhook URLs, OAuth credentials, and other sensitive information must never be committed to this repository.
 
+## Expected Test Results
+
+The test dataset contains 100 records with known defects and expected processing outcomes.
+
+| Run | Saved | Duplicates | Invalid | Failed | Total |
+|---|---:|---:|---:|---:|---:|
+| Run 1 (fresh database) | 78 | 10 | 10 | 2 | 100 |
+| Run 2 (same dataset) | 0 | 88 | 10 | 2 | 100 |
+
+### Test Scenarios
+
+**Run 1: Fresh Database**
+- Save 78 unique valid leads.
+- Detect 10 duplicate records.
+- Reject 10 invalid records.
+- Log 2 permanent scoring API failures.
+
+**Run 2: Idempotency Test**
+- Save 0 new leads.
+- Detect all 88 previously processed valid records as duplicates.
+- Reject the same 10 invalid records.
+- Log the same 2 permanent scoring API failures.
+
+### Important Testing Conditions
+
+These expected results assume:
+- A fresh Google Sheets database for Run 1.
+- Duplicate detection works within the current batch and against previously saved records.
+- Temporary 503 and 429 responses are retried successfully.
+- Permanent failures from `always-fail.test` are recorded.
+- Invalid records are rejected before scoring.
+
+The purpose of Run 2 is to prove that processing the same dataset twice does not create duplicate saved records.
+
+
 ## Author
 
 Darius Mark Roy Caparro
