@@ -1,0 +1,247 @@
+{
+  "name": "LMS - Importer",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "95b426ac-3eb9-48e4-9352-fce9f71c8450",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://randomuser.me/api/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "results",
+              "value": "50"
+            },
+            {
+              "name": "seed",
+              "value": "lms-test"
+            },
+            {
+              "name": "inc",
+              "value": "name,email,phone,nat"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "limitPagesFetched": true,
+              "maxRequests": 2
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        272,
+        0
+      ],
+      "id": "3352a7e0-2471-4bd9-83cb-d2db6d78234a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "f280a2b7-1b0a-4c5a-aea5-cd6787fa6c56",
+      "name": "Split User Results"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41531f61-82ca-4412-b771-73e3ee76ae36",
+              "name": "first_name",
+              "value": "={{ $json.name.first }}",
+              "type": "string"
+            },
+            {
+              "id": "3018e7a2-8a11-4217-b43e-427aa7eb51cd",
+              "name": "last_name",
+              "value": "={{ $json.name.last }}",
+              "type": "string"
+            },
+            {
+              "id": "4d56b8ff-6af5-4edc-b4b7-4739574e77dd",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "c1006c2a-8321-4066-9aea-157ea09eb2c9",
+              "name": "phone",
+              "value": "={{ $json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "d63a2e34-a26e-4f4b-8881-4e5f66229e20",
+              "name": "country",
+              "value": "={{ $json.nat }}",
+              "type": "string"
+            },
+            {
+              "id": "e34aa309-a7fe-4396-871e-f9513f85b4bd",
+              "name": "company",
+              "value": "={{ $json.name.last + ' Holdings' }}",
+              "type": "string"
+            },
+            {
+              "id": "da526e57-3e17-4a68-bd32-6e91a17740a7",
+              "name": "source",
+              "value": "importer",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        800,
+        0
+      ],
+      "id": "78a2857b-3c33-4e64-a0e8-9099fd48007a",
+      "name": "Map Imported Leads"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all().map(item => item.json);\n\nreturn [\n  {\n    json: {\n      leads\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "8d8e53aa-851d-4993-8cf0-effd03877de7",
+      "name": "Aggregate Imported Leads"
+    },
+    {
+      "parameters": {
+        "url": "https://khylepanganiban.app.n8n.cloud/webhook/leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "={{ $json }}",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "77455114-6778-4630-bab5-af6b67a8dc9f",
+      "name": "Send Leads to Main Intake",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hzV6xvJh0orRCxs3",
+          "name": "LMS - Score API Key"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split User Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split User Results": {
+      "main": [
+        [
+          {
+            "node": "Map Imported Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Imported Leads": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Imported Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Imported Leads": {
+      "main": [
+        [
+          {
+            "node": "Send Leads to Main Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6b316af7-b010-4050-a032-b3460dda828d",
+  "meta": {
+    "instanceId": "649459bbac320f994c5774f795d79b35f65db9585c78a2d6292136880fa583a1"
+  },
+  "nodeGroups": [],
+  "id": "aIBwbmXYMnRBcw39",
+  "tags": []
+}

@@ -1,0 +1,146 @@
+{
+  "name": "LMS - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "82d65619-20eb-430f-93b4-504ab6ae4e8c",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0eb2aa5c-0d30-43ec-a21f-e9da7512b505",
+              "name": "title",
+              "value": "={{ 'Workflow failed: ' + $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "593c66aa-7f44-4346-bda1-63d09976d8af",
+              "name": "level",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "2cc986ea-55a5-4f6a-8c0b-e0c126810600",
+              "name": "message",
+              "value": "={{ 'Node: ' + $json.execution.lastNodeExecuted + ' | Error: ' + $json.execution.error.message + ' | Execution: ' + $json.execution.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "184a32c0-bcea-424e-a420-b835dcfbef41",
+      "name": "Format Error Details"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "E7PQAty0CgSsVBdW",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/E7PQAty0CgSsVBdW",
+          "cachedResultName": "SUB - Notify and Log"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "7cd13e02-619a-4b77-a846-b204a12d61a5",
+      "name": "Call Notify and Log"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Error Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Details": {
+      "main": [
+        [
+          {
+            "node": "Call Notify and Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1ed840cf-4e48-42d1-a135-aca91d64dbac",
+  "meta": {
+    "instanceId": "649459bbac320f994c5774f795d79b35f65db9585c78a2d6292136880fa583a1"
+  },
+  "nodeGroups": [],
+  "id": "8Kj2ggheuv8t615r",
+  "tags": []
+}

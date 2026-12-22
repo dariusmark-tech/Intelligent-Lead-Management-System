@@ -1,0 +1,983 @@
+{
+  "leads": [
+    {
+      "first_name": "Gio",
+      "last_name": "Reyes",
+      "email": "  GIO.REYES.28@EXAMPLE.COM ",
+      "company": "Acme 28",
+      "phone": "09172313951",
+      "country": "US",
+      "company_size": 250,
+      "source": "web"
+    },
+    {
+      "first_name": "Ana",
+      "last_name": "Cruz",
+      "email": "ana.cruz.54@example.com",
+      "company": "Acme 54",
+      "phone": "09251997788",
+      "country": "JP",
+      "company_size": 1200,
+      "source": "event"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Reyes",
+      "email": "gio.reyes.28@example.com",
+      "company": "Acme 28",
+      "phone": "09172313951",
+      "country": "US",
+      "company_size": 250,
+      "source": "web"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Tan",
+      "email": "dino.tan.39@example.com",
+      "company": "Umbrella 39",
+      "phone": "09629120474",
+      "country": "SG",
+      "company_size": 5,
+      "source": "web"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Perez",
+      "email": "ivan.perez.26@example.com",
+      "company": "Hooli 26",
+      "phone": "09826064310",
+      "country": "PH",
+      "company_size": 250,
+      "source": "event"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Garcia",
+      "email": "gio.garcia.22@example.com",
+      "company": "Hooli 22",
+      "phone": "09508495730",
+      "country": "US",
+      "company_size": 20,
+      "source": "web"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Diaz",
+      "email": "gio.diaz.45@example.com",
+      "company": "Initech 45",
+      "phone": "09898168889",
+      "country": "PH",
+      "company_size": 20,
+      "source": "web"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Lim",
+      "company": "Northwind 203",
+      "phone": "09593333846",
+      "country": "US",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "first_name": "Carla",
+      "last_name": "Lopez",
+      "email": "carla.lopez.53@example.com",
+      "company": "Umbrella 53",
+      "phone": "09120084195",
+      "country": "JP",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Elena",
+      "last_name": "Diaz",
+      "email": "elena.diaz.59@example.com",
+      "company": "Umbrella 59",
+      "phone": "09672610874",
+      "country": "JP",
+      "company_size": 1200,
+      "source": "web"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Garcia",
+      "email": "hana.garcia.71@example.com",
+      "company": "Northwind 71",
+      "phone": "09399640865",
+      "country": "PH",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "Full Name": "HANA lim",
+      "E-mail": "  HANA.LIM.12@EXAMPLE.COM ",
+      "Company Name": "Umbrella 12",
+      "Phone Number": "+63 917-859-8835",
+      "Country": "Philippines",
+      "Employees": "1200+",
+      "Source": "REFERRAL"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Ramos",
+      "email": "ivan.ramos.27@example.com",
+      "company": "Initech 27",
+      "phone": "09528400257",
+      "country": "JP",
+      "company_size": 5,
+      "source": "referral"
+    },
+    {
+      "Full Name": "DINO garcia",
+      "E-mail": "  DINO.GARCIA.8@EXAMPLE.COM ",
+      "Company Name": "Northwind 8",
+      "Phone Number": "+63 968-813-6138",
+      "Country": "Philippines",
+      "Employees": "1200+",
+      "Source": "WEB"
+    },
+    {
+      "first_name": "Carla",
+      "last_name": "Lopez",
+      "email": "  CARLA.LOPEZ.30@EXAMPLE.COM ",
+      "company": "Northwind 30",
+      "phone": "09490423179",
+      "country": "AU",
+      "company_size": 5,
+      "source": "web"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Tan",
+      "email": "dino.tan.207@example.com",
+      "phone": "09933479291",
+      "country": "PH",
+      "company_size": 5,
+      "source": "referral"
+    },
+    {
+      "first_name": "Elena",
+      "last_name": "Reyes",
+      "email": "elena.reyes.78@example.com",
+      "company": "Northwind 78",
+      "phone": "09119793247",
+      "country": "AU",
+      "company_size": 1200,
+      "source": "web"
+    },
+    {
+      "first_name": "Farah",
+      "last_name": "Garcia",
+      "email": "farah.garcia.41@example.com",
+      "company": "Northwind 41",
+      "phone": "09336719616",
+      "country": "PH",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Garcia",
+      "email": "ben.garcia.29@example.com",
+      "company": "Umbrella 29",
+      "phone": "09156452631",
+      "country": "PH",
+      "company_size": 5,
+      "source": "event"
+    },
+    {
+      "Full Name": "BEN garcia",
+      "E-mail": "  BEN.GARCIA.2@EXAMPLE.COM ",
+      "Company Name": "Umbrella 2",
+      "Phone Number": "+63 916-227-5869",
+      "Country": "Australia",
+      "Employees": "20+",
+      "Source": "WEB"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Diaz",
+      "email": "dino.diaz.44@example.com",
+      "company": "Acme 44",
+      "phone": "09565923499",
+      "country": "SG",
+      "company_size": 5,
+      "source": "event"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Ramos",
+      "email": "ben.ramos.61@example.com",
+      "company": "Initech 61",
+      "phone": "09439280725",
+      "country": "PH",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Santos",
+      "email": "hana.santos.56@example.com",
+      "company": "Umbrella 56",
+      "phone": "09161012773",
+      "country": "US",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "first_name": "Elena",
+      "last_name": "Santos",
+      "email": "elena.santos.36@example.com",
+      "company": "Hooli 36",
+      "phone": "09380370306",
+      "country": "AU",
+      "company_size": 80,
+      "source": "web"
+    },
+    {
+      "first_name": "Farah",
+      "last_name": "Tan",
+      "company": "Hooli 200",
+      "phone": "09882590468",
+      "country": "US",
+      "company_size": 250,
+      "source": "referral"
+    },
+    {
+      "first_name": "Elena",
+      "last_name": "Diaz",
+      "email": "elena.diaz.40@example.com",
+      "company": "Globex 40",
+      "phone": "09307924673",
+      "country": "AU",
+      "company_size": 80,
+      "source": "referral"
+    },
+    {
+      "first_name": "Carla",
+      "last_name": "Cruz",
+      "email": "carla.cruz.23@example.com",
+      "company": "Acme 23",
+      "phone": "09807076898",
+      "country": "US",
+      "company_size": 5,
+      "source": "referral"
+    },
+    {
+      "first_name": "Joy",
+      "last_name": "Cruz",
+      "email": "joy.cruz.24@example.com",
+      "company": "Globex 24",
+      "phone": "09402720815",
+      "country": "PH",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Lopez",
+      "email": "gio.lopez.21@example.com",
+      "company": "Globex 21",
+      "phone": "09247023327",
+      "country": "JP",
+      "company_size": 1200,
+      "source": "referral"
+    },
+    {
+      "Full Name": "JOY tan",
+      "E-mail": "  JOY.TAN.9@EXAMPLE.COM ",
+      "Company Name": "Initech 9",
+      "Phone Number": "+63 983-057-3909",
+      "Country": "Australia",
+      "Employees": "250+",
+      "Source": "REFERRAL"
+    },
+    {
+      "first_name": "Farah",
+      "last_name": "Lopez",
+      "email": "farah.lopez.74@example.com",
+      "company": "Initech 74",
+      "phone": "09387612212",
+      "country": "AU",
+      "company_size": 20,
+      "source": "web"
+    },
+    {
+      "Full Name": "HANA perez",
+      "E-mail": "  HANA.PEREZ.10@EXAMPLE.COM ",
+      "Company Name": "Initech 10",
+      "Phone Number": "+63 948-824-6102",
+      "Country": "Singapore",
+      "Employees": "20+",
+      "Source": "WEB"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Perez",
+      "email": "dino.perez.38@example.com",
+      "company": "Acme 38",
+      "phone": "09965520292",
+      "country": "US",
+      "company_size": 250,
+      "source": "event"
+    },
+    {
+      "Full Name": "CARLA garcia",
+      "E-mail": "  CARLA.GARCIA.13@EXAMPLE.COM ",
+      "Company Name": "Acme 13",
+      "Phone Number": "+63 962-502-0128",
+      "Country": "Japan",
+      "Employees": "5+",
+      "Source": "EVENT"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Diaz",
+      "email": "ivan.diaz.100@always-fail.test",
+      "company": "Acme 100",
+      "phone": "09580022247",
+      "country": "PH",
+      "company_size": 250,
+      "source": "event"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Ramos",
+      "email": "  IVAN.RAMOS.27@EXAMPLE.COM ",
+      "company": "Initech 27",
+      "phone": "09528400257",
+      "country": "JP",
+      "company_size": 5,
+      "source": "referral"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Garcia",
+      "email": "  BEN.GARCIA.29@EXAMPLE.COM ",
+      "company": "Umbrella 29",
+      "phone": "09156452631",
+      "country": "PH",
+      "company_size": 5,
+      "source": "event"
+    },
+    {
+      "first_name": "Carla",
+      "last_name": "Reyes",
+      "email": "carla.reyes.46@example.com",
+      "company": "Acme 46",
+      "phone": "09734379873",
+      "country": "JP",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Garcia",
+      "email": "ivan.garcia.25@example.com",
+      "company": "Umbrella 25",
+      "phone": "09708104260",
+      "country": "SG",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Farah",
+      "last_name": "Cruz",
+      "email": "farah.cruz.63@example.com",
+      "company": "Globex 63",
+      "phone": "09247376007",
+      "country": "JP",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Lim",
+      "email": "ivan.lim.60@example.com",
+      "company": "Umbrella 60",
+      "phone": "09317527775",
+      "country": "JP",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "Full Name": "FARAH perez",
+      "E-mail": "  FARAH.PEREZ.15@EXAMPLE.COM ",
+      "Company Name": "Initech 15",
+      "Phone Number": "+63 972-265-7734",
+      "Country": "Japan",
+      "Employees": "5+",
+      "Source": "WEB"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Lim",
+      "email": "ben.lim.69@example.com",
+      "company": "Globex 69",
+      "phone": "09142507489",
+      "country": "US",
+      "company_size": 80,
+      "source": "web"
+    },
+    {
+      "first_name": "Elena",
+      "last_name": "Diaz",
+      "email": "elena.diaz.16@example.com",
+      "company": "Hooli 16",
+      "phone": "09813128006",
+      "country": "PH",
+      "company_size": 5,
+      "source": "event"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Lim",
+      "email": "gio.lim.70@example.com",
+      "company": "Initech 70",
+      "phone": "09260382615",
+      "country": "AU",
+      "company_size": 1200,
+      "source": "event"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Ramos",
+      "email": "ivan.ramos.51@example.com",
+      "company": "Acme 51",
+      "phone": "09165395729",
+      "country": "SG",
+      "company_size": 250,
+      "source": "event"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Tan",
+      "email": "ben.tan.62@example.com",
+      "company": "Hooli 62",
+      "phone": "09425107627",
+      "country": "PH",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Perez",
+      "email": "dino.perez.31@example.com",
+      "company": "Initech 31",
+      "phone": "09259504871",
+      "country": "SG",
+      "company_size": 80,
+      "source": "event"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Reyes",
+      "email": "not-an-email",
+      "company": "Globex 204",
+      "phone": "09490993793",
+      "country": "SG",
+      "company_size": 1200,
+      "source": "referral"
+    },
+    {
+      "first_name": "Ana",
+      "last_name": "Santos",
+      "email": "ana.santos.57@example.com",
+      "company": "Umbrella 57",
+      "phone": "09585520203",
+      "country": "AU",
+      "company_size": 5,
+      "source": "web"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Diaz",
+      "email": "hana.diaz.67@example.com",
+      "company": "Hooli 67",
+      "phone": "09119415377",
+      "country": "JP",
+      "company_size": 80,
+      "source": "event"
+    },
+    {
+      "first_name": "Elena",
+      "last_name": "Diaz",
+      "email": "elena.diaz.34@example.com",
+      "company": "Hooli 34",
+      "phone": "09273343387",
+      "country": "AU",
+      "company_size": 5,
+      "source": "web"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Garcia",
+      "email": "hana.garcia.43@example.com",
+      "company": "Hooli 43",
+      "phone": "09191030202",
+      "country": "PH",
+      "company_size": 250,
+      "source": "event"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Lim",
+      "email": "ben.lim.72@example.com",
+      "company": "Northwind 72",
+      "phone": "09781224235",
+      "country": "PH",
+      "company_size": 80,
+      "source": "web"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Garcia",
+      "email": "ivan.garcia.35@example.com",
+      "company": "Acme 35",
+      "phone": "09840954425",
+      "country": "AU",
+      "company_size": 5,
+      "source": "event"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Lim",
+      "email": "hana.lim.33@example.com",
+      "company": "Northwind 33",
+      "phone": "09254744982",
+      "country": "PH",
+      "company_size": 80,
+      "source": "event"
+    },
+    {
+      "first_name": "Carla",
+      "last_name": "Reyes",
+      "email": "carla.reyes.48@example.com",
+      "company": "Northwind 48",
+      "phone": "09958303050",
+      "country": "PH",
+      "company_size": 1200,
+      "source": "event"
+    },
+    {
+      "Full Name": "JOY perez",
+      "E-mail": "  JOY.PEREZ.5@EXAMPLE.COM ",
+      "Company Name": "Initech 5",
+      "Phone Number": "+63 915-324-6119",
+      "Country": "USA",
+      "Employees": "5+",
+      "Source": "EVENT"
+    },
+    {
+      "first_name": "Joy",
+      "last_name": "Lopez",
+      "email": "joy.lopez.52@example.com",
+      "company": "Initech 52",
+      "phone": "09988134464",
+      "country": "AU",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Lim",
+      "email": "dino.lim.76@example.com",
+      "company": "Hooli 76",
+      "phone": "09427497052",
+      "country": "AU",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "Full Name": "FARAH cruz",
+      "E-mail": "  FARAH.CRUZ.1@EXAMPLE.COM ",
+      "Company Name": "Initech 1",
+      "Phone Number": "+63 979-893-5572",
+      "Country": "Philippines",
+      "Employees": "5+",
+      "Source": "EVENT"
+    },
+    {
+      "first_name": "Elena",
+      "last_name": "Perez",
+      "email": "elena.perez.17@example.com",
+      "company": "Hooli 17",
+      "phone": "09982535017",
+      "country": "JP",
+      "company_size": 80,
+      "source": "event"
+    },
+    {
+      "first_name": "",
+      "last_name": "",
+      "email": "elena.lim.209@example.com",
+      "company": "Hooli 209",
+      "phone": "09349977372",
+      "country": "PH",
+      "company_size": 1200,
+      "source": "event"
+    },
+    {
+      "first_name": "Farah",
+      "last_name": "Diaz",
+      "email": "farah.diaz.32@example.com",
+      "company": "Northwind 32",
+      "phone": "09223859888",
+      "country": "JP",
+      "company_size": 250,
+      "source": "referral"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Reyes",
+      "email": "not-an-email",
+      "company": "Globex 205",
+      "phone": "09333931686",
+      "country": "SG",
+      "company_size": 20,
+      "source": "web"
+    },
+    {
+      "Full Name": "ELENA lopez",
+      "E-mail": "  ELENA.LOPEZ.7@EXAMPLE.COM ",
+      "Company Name": "Hooli 7",
+      "Phone Number": "+63 929-405-3474",
+      "Country": "Philippines",
+      "Employees": "1200+",
+      "Source": "EVENT"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Garcia",
+      "email": "hana.garcia.58@example.com",
+      "company": "Umbrella 58",
+      "phone": "09642833537",
+      "country": "AU",
+      "company_size": 1200,
+      "source": "web"
+    },
+    {
+      "first_name": "Carla",
+      "last_name": "Ramos",
+      "email": "carla.ramos.49@example.com",
+      "company": "Acme 49",
+      "phone": "09987077445",
+      "country": "US",
+      "company_size": 5,
+      "source": "referral"
+    },
+    {
+      "Full Name": "BEN lopez",
+      "E-mail": "  BEN.LOPEZ.14@EXAMPLE.COM ",
+      "Company Name": "Umbrella 14",
+      "Phone Number": "+63 994-728-3415",
+      "Country": "Singapore",
+      "Employees": "80+",
+      "Source": "EVENT"
+    },
+    {
+      "first_name": "Joy",
+      "last_name": "Diaz",
+      "email": "joy.diaz.47@example.com",
+      "company": "Hooli 47",
+      "phone": "09476247204",
+      "country": "US",
+      "company_size": 1200,
+      "source": "event"
+    },
+    {
+      "first_name": "Joy",
+      "last_name": "Cruz",
+      "email": "  JOY.CRUZ.24@EXAMPLE.COM ",
+      "company": "Globex 24",
+      "phone": "09402720815",
+      "country": "PH",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Perez",
+      "email": "  IVAN.PEREZ.26@EXAMPLE.COM ",
+      "company": "Hooli 26",
+      "phone": "09826064310",
+      "country": "PH",
+      "company_size": 250,
+      "source": "event"
+    },
+    {
+      "Full Name": "GIO reyes",
+      "E-mail": "  GIO.REYES.4@EXAMPLE.COM ",
+      "Company Name": "Umbrella 4",
+      "Phone Number": "+63 923-293-1336",
+      "Country": "USA",
+      "Employees": "1200+",
+      "Source": "WEB"
+    },
+    {
+      "Full Name": "DINO santos",
+      "E-mail": "  DINO.SANTOS.11@EXAMPLE.COM ",
+      "Company Name": "Umbrella 11",
+      "Phone Number": "+63 942-239-0037",
+      "Country": "Australia",
+      "Employees": "250+",
+      "Source": "REFERRAL"
+    },
+    {
+      "first_name": "Carla",
+      "last_name": "Lopez",
+      "email": "carla.lopez.30@example.com",
+      "company": "Northwind 30",
+      "phone": "09490423179",
+      "country": "AU",
+      "company_size": 5,
+      "source": "web"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Tan",
+      "email": "ivan.tan.75@example.com",
+      "company": "Northwind 75",
+      "phone": "09273354647",
+      "country": "SG",
+      "company_size": 5,
+      "source": "web"
+    },
+    {
+      "Full Name": "BEN ramos",
+      "E-mail": "  BEN.RAMOS.3@EXAMPLE.COM ",
+      "Company Name": "Initech 3",
+      "Phone Number": "+63 917-500-6691",
+      "Country": "USA",
+      "Employees": "5+",
+      "Source": "EVENT"
+    },
+    {
+      "first_name": "Joy",
+      "last_name": "Tan",
+      "email": "joy.tan.73@example.com",
+      "company": "Northwind 73",
+      "phone": "09383952089",
+      "country": "PH",
+      "company_size": 250,
+      "source": "web"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Garcia",
+      "email": "  GIO.GARCIA.22@EXAMPLE.COM ",
+      "company": "Hooli 22",
+      "phone": "09508495730",
+      "country": "US",
+      "company_size": 20,
+      "source": "web"
+    },
+    {
+      "first_name": "Joy",
+      "last_name": "Lim",
+      "email": "joy.lim.68@example.com",
+      "company": "Umbrella 68",
+      "phone": "09169031717",
+      "country": "PH",
+      "company_size": 20,
+      "source": "web"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Garcia",
+      "email": "gio.garcia.18@example.com",
+      "company": "Northwind 18",
+      "phone": "09595741540",
+      "country": "SG",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Lopez",
+      "email": "gio.lopez.65@example.com",
+      "company": "Initech 65",
+      "phone": "09464123187",
+      "country": "JP",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Lopez",
+      "email": "ben.lopez.55@example.com",
+      "company": "Northwind 55",
+      "phone": "09450020665",
+      "country": "AU",
+      "company_size": 1200,
+      "source": "event"
+    },
+    {
+      "first_name": "Gio",
+      "last_name": "Lopez",
+      "email": "  GIO.LOPEZ.21@EXAMPLE.COM ",
+      "company": "Globex 21",
+      "phone": "09247023327",
+      "country": "JP",
+      "company_size": 1200,
+      "source": "referral"
+    },
+    {
+      "first_name": "Farah",
+      "last_name": "Santos",
+      "email": "farah.santos.66@example.com",
+      "company": "Hooli 66",
+      "phone": "09492938523",
+      "country": "PH",
+      "company_size": 80,
+      "source": "event"
+    },
+    {
+      "Full Name": "CARLA lim",
+      "E-mail": "  CARLA.LIM.6@EXAMPLE.COM ",
+      "Company Name": "Initech 6",
+      "Phone Number": "+63 925-489-2713",
+      "Country": "Australia",
+      "Employees": "5+",
+      "Source": "EVENT"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Diaz",
+      "email": "ben.diaz.19@example.com",
+      "company": "Northwind 19",
+      "phone": "09334298814",
+      "country": "SG",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Carla",
+      "last_name": "Cruz",
+      "email": "  CARLA.CRUZ.23@EXAMPLE.COM ",
+      "company": "Acme 23",
+      "phone": "09807076898",
+      "country": "US",
+      "company_size": 5,
+      "source": "referral"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Lopez",
+      "email": "hana.lopez.101@always-fail.test",
+      "company": "Initech 101",
+      "phone": "09644049901",
+      "country": "SG",
+      "company_size": 20,
+      "source": "web"
+    },
+    {
+      "first_name": "Farah",
+      "last_name": "Tan",
+      "email": "farah.tan.37@example.com",
+      "company": "Umbrella 37",
+      "phone": "09681503267",
+      "country": "AU",
+      "company_size": 80,
+      "source": "event"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Cruz",
+      "email": "ben.cruz.208@example.com",
+      "phone": "09730072489",
+      "country": "PH",
+      "company_size": 250,
+      "source": "web"
+    },
+    {
+      "first_name": "Ben",
+      "last_name": "Ramos",
+      "email": "ben.ramos.64@example.com",
+      "company": "Initech 64",
+      "phone": "09274799977",
+      "country": "US",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Ana",
+      "last_name": "Santos",
+      "company": "Hooli 202",
+      "phone": "09508968703",
+      "country": "AU",
+      "company_size": 80,
+      "source": "event"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Garcia",
+      "email": "dino.garcia.42@example.com",
+      "company": "Acme 42",
+      "phone": "09618245037",
+      "country": "AU",
+      "company_size": 1200,
+      "source": "web"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Lim",
+      "email": "dino.lim.50@example.com",
+      "company": "Umbrella 50",
+      "phone": "09358277203",
+      "country": "AU",
+      "company_size": 80,
+      "source": "referral"
+    },
+    {
+      "first_name": "Hana",
+      "last_name": "Lopez",
+      "email": "hana.lopez.77@example.com",
+      "company": "Hooli 77",
+      "phone": "09291018544",
+      "country": "SG",
+      "company_size": 80,
+      "source": "web"
+    },
+    {
+      "first_name": "Ana",
+      "last_name": "Cruz",
+      "company": "Northwind 201",
+      "phone": "09175938041",
+      "country": "SG",
+      "company_size": 250,
+      "source": "web"
+    },
+    {
+      "first_name": "Ivan",
+      "last_name": "Garcia",
+      "email": "  IVAN.GARCIA.25@EXAMPLE.COM ",
+      "company": "Umbrella 25",
+      "phone": "09708104260",
+      "country": "SG",
+      "company_size": 20,
+      "source": "event"
+    },
+    {
+      "first_name": "Dino",
+      "last_name": "Ramos",
+      "email": "dino.ramos.20@example.com",
+      "company": "Initech 20",
+      "phone": "09633120015",
+      "country": "PH",
+      "company_size": 20,
+      "source": "referral"
+    },
+    {
+      "first_name": "Farah",
+      "last_name": "Ramos",
+      "email": "not-an-email",
+      "company": "Northwind 206",
+      "phone": "09609644716",
+      "country": "SG",
+      "company_size": 1200,
+      "source": "event"
+    }
+  ]
+}

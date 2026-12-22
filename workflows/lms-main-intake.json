@@ -1,0 +1,1553 @@
+﻿{
+  "name": "LMS - Main Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leads",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        -288
+      ],
+      "id": "30e1aa41-407c-45a2-94ae-62cce68cd4aa",
+      "name": "Lead Webhook",
+      "webhookId": "c0cc2a7d-b816-4135-95fc-54439c54d710",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hzV6xvJh0orRCxs3",
+          "name": "LMS - Score API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"No leads in payload\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        384,
+        -160
+      ],
+      "id": "ac8fe96e-7f42-497e-9d06-3b48b5fb7833",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0319b938-55f9-44e0-8791-1458047c12c7",
+              "leftValue": "={{ ($json.body.leads?.length || 0) > 0 || !!$json.body.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        96,
+        -288
+      ],
+      "id": "11274408-ff63-4d45-b0ce-caf36d7119ea",
+      "name": "Respond 400"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\n\nconst leads = Array.isArray(body.leads)\n  ? body.leads\n  : [body];\n\nreturn leads.map(lead => ({\n  json: lead\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -384
+      ],
+      "id": "fdd19911-377b-4517-99c0-8b1465d72983",
+      "name": "Unpack Leads"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst pick = (o, keys) => {\n  for (const k of keys) {\n    if (\n      o[k] !== undefined &&\n      o[k] !== null &&\n      String(o[k]).trim() !== ''\n    ) {\n      return String(o[k]).trim();\n    }\n  }\n  return '';\n};\n\nconst COUNTRY = {\n  ph: 'PH',\n  philippines: 'PH',\n  phl: 'PH',\n  us: 'US',\n  usa: 'US',\n  'united states': 'US',\n  sg: 'SG',\n  singapore: 'SG',\n  jp: 'JP',\n  japan: 'JP',\n  au: 'AU',\n  australia: 'AU',\n};\n\nconst title = s =>\n  s.toLowerCase().replace(/\\b\\w/g, c => c.toUpperCase());\n\nconst EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;\n\nreturn $input.all().map(({ json: r }) => {\n\n  // 1. Read first and last names\n  let first = pick(r, [\n    'first_name',\n    'firstName',\n    'First Name'\n  ]);\n\n  let last = pick(r, [\n    'last_name',\n    'lastName',\n    'Last Name'\n  ]);\n\n  // 2. Extract names from full name\n  const full = pick(r, [\n    'full_name',\n    'Full Name',\n    'name'\n  ]);\n\n  if (!first && full) {\n    const parts = full.split(/\\s+/);\n    first = parts.shift();\n    last = last || parts.join(' ');\n  }\n\n  // 3. Normalize email\n  const email = pick(r, [\n    'email',\n    'Email',\n    'E-mail',\n    'e-mail',\n    'email_address'\n  ]).toLowerCase();\n\n  // 4. Normalize company\n  const company = pick(r, [\n    'company',\n    'Company',\n    'Company Name',\n    'organization'\n  ]);\n\n  // 5. Normalize country\n  const countryKey = pick(r, [\n    'country',\n    'Country'\n  ]).toLowerCase();\n\n  const country = COUNTRY[countryKey] || 'ZZ';\n\n  // 6. Normalize phone\n  let phone = pick(r, [\n    'phone',\n    'Phone',\n    'Phone Number'\n  ]).replace(/[^\\d+]/g, '');\n\n  if (country === 'PH' && phone.startsWith('0')) {\n    phone = '+63' + phone.slice(1);\n  }\n\n  // 7. Normalize company size\n  const m = pick(r, [\n    'company_size',\n    'Employees',\n    'employees'\n  ]).match(/\\d[\\d,]*/);\n\n  const company_size = m\n    ? Number(m[0].replace(/,/g, ''))\n    : 0;\n\n  // 8. Normalize source\n  const source = (\n    pick(r, ['source', 'Source']) || 'unknown'\n  ).toLowerCase();\n\n  // 9. Validate required fields\n  const errors = [];\n\n  if (!email) {\n    errors.push('missing_email');\n  } else if (!EMAIL_RE.test(email)) {\n    errors.push('invalid_email');\n  }\n\n  if (!first) {\n    errors.push('missing_name');\n  }\n\n  if (!company) {\n    errors.push('missing_company');\n  }\n\n  // 10. Return standardized record\n  return {\n    json: {\n      email,\n      first_name: title(first),\n      last_name: title(last),\n      company,\n      phone,\n      country,\n      company_size,\n      source,\n      _valid: errors.length === 0,\n      _errors: errors.join(',')\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        -384
+      ],
+      "id": "f17bb937-430a-4378-b186-c4ecf332ca50",
+      "name": "Validate and Normalize"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4",
+          "mode": "list",
+          "cachedResultName": "Lead-Management-System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        -384
+      ],
+      "id": "c53b0697-bd64-4ddf-8507-9d9ebacf2a0f",
+      "name": "Get Existing Leads",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A1fuKA0UyN7czSDL",
+          "name": "Google Sheets account 101"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst existing = new Set(\n  $input.all()\n    .map(i => String(i.json.email || '').toLowerCase())\n    .filter(Boolean)\n);\n\nconst seen = new Set();\n\nreturn $('Validate and Normalize').all().map(item => {\n  const lead = { ...item.json };\n\n  if (!lead._valid) {\n    lead._status = 'invalid';\n  }\n  else if (existing.has(lead.email)) {\n    lead._status = 'duplicate_sheet';\n  }\n  else if (seen.has(lead.email)) {\n    lead._status = 'duplicate_batch';\n  }\n  else {\n    lead._status = 'new';\n    seen.add(lead.email);\n  }\n\n  return { json: lead };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -384
+      ],
+      "id": "cb780a06-617d-48a5-bfeb-f14fbb77243a",
+      "name": "Dedupe"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._status }}",
+                    "rightValue": "new",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "id": "061da3de-f695-4988-b5bc-335c3f4ef3c5"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rejected"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "3ba23e3a-dc5c-4e06-a802-f0ea2c7326bf",
+                    "leftValue": "={{ $json._status }}",
+                    "rightValue": "new",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1264,
+        -384
+      ],
+      "id": "aac34e21-4afb-4c79-913f-23d62414364c",
+      "name": "Route by Status"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27277ec7-14d9-4b71-9a6a-283984883151",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "679cd701-f260-488a-aa11-11c0fb0debc4",
+              "name": "run_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "988313a7-8da2-4398-85e3-4bd3a6d65b37",
+              "name": "stage",
+              "value": "precheck",
+              "type": "string"
+            },
+            {
+              "id": "8a3efd8d-a21b-4a19-ae12-7d53f47b8aa9",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "80af5b39-1751-4413-859b-c72dc0f1ef25",
+              "name": "reason",
+              "value": "={{ $json._status === 'invalid' ? 'invalid:' + $json._errors : $json._status }}",
+              "type": "string"
+            },
+            {
+              "id": "56099130-b938-4f16-bada-d534e752b0eb",
+              "name": "raw",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2144,
+        -720
+      ],
+      "id": "bf508cdc-44f5-4674-a5d1-d157afa34beb",
+      "name": "Set Reject Reason"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4",
+          "mode": "list",
+          "cachedResultName": "Lead-Management-System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1839889694,
+          "mode": "list",
+          "cachedResultName": "Rejected",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit#gid=1839889694"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "logged_at": "={{ $json.logged_at }}",
+            "stage": "={{ $json.stage }}",
+            "email": "={{ $json.email }}",
+            "run_id": "={{ $json.run_id }}",
+            "reason": "={{ $json.reason }}",
+            "raw": "={{ $json.raw }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "logged_at",
+              "displayName": "logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "raw",
+              "displayName": "raw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2848,
+        -720
+      ],
+      "id": "7c98a545-4381-47bd-8dde-566ef4402b4b",
+      "name": "Append Rejected Rows",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A1fuKA0UyN7czSDL",
+          "name": "Google Sheets account 101"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1600,
+        272
+      ],
+      "id": "eedfc19c-7997-47dd-afeb-921d929074bb",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "url": "=https://restcountries.com/v3.1/alpha/{{ $json.country }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "name,region,subregion"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1840,
+        416
+      ],
+      "id": "2a01b3a9-d017-406f-bdd9-e167b3db2c59",
+      "name": "Lookup Region",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst lead = $('Loop Over Items').item.json;\n\nreturn {\n  json: {\n    ...lead,\n    region: $json.region || 'Unknown'\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        416
+      ],
+      "id": "343e4eb7-2bf0-45f2-8f52-c21d50dde2da",
+      "name": "Attach Region"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CLOUDFLARE-TUNNEL.trycloudflare.com/score",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "={{ {\n  email: $json.email,\n  company_size: $json.company_size\n} }}",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2272,
+        416
+      ],
+      "id": "8fe8eefe-a125-4e65-856c-07c8cefc902e",
+      "name": "Score Lead",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hzV6xvJh0orRCxs3",
+          "name": "LMS - Score API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Attach Region').item.json;\n\nconst ok = typeof $json.score === 'number';\n\nconst err = $json.error;\n\nconst failReason = ok\n  ? ''\n  : typeof err === 'string'\n    ? err\n    : err?.message\n      || err?.description\n      || JSON.stringify(err ?? 'scoring_failed');\n\nreturn {\n  json: {\n    ...lead,\n    score: ok ? $json.score : null,\n    _status: ok ? 'scored' : 'failed',\n    _fail_reason: failReason,\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        416
+      ],
+      "id": "ab36b821-6efe-4c9e-8348-a9daa54276b5",
+      "name": "Attach Score"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        2720,
+        416
+      ],
+      "id": "f8fd533c-d9d0-4048-984a-427e1b36ebc4",
+      "name": "Wait Between Batches",
+      "webhookId": "b641aec8-10b8-4ad2-95df-a93095c25490"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._status }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "9d370456-3ce1-462b-a334-308e821891b2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Failed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "84a08757-c36f-4406-a833-1f044e29a471",
+                    "leftValue": "={{ $json.score }}",
+                    "rightValue": 70,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "74d6daf2-dab7-4b0a-9fd6-678e73061a13",
+                    "leftValue": "={{ $json.score }}",
+                    "rightValue": 40,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Warm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2fbd45a4-c0fe-4834-b769-2dd0260049b1",
+                    "leftValue": "={{ $json.score }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cold"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1840,
+        -256
+      ],
+      "id": "cb373489-d703-4820-a879-91b0b1bc7db0",
+      "name": "Route by Category"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ac48ed68-a1a3-40c3-9189-7b8be5e38f73",
+              "name": "logged_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "52f67b9a-2fb6-4808-ab75-b9fade3f79c7",
+              "name": "run_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "de4f1f76-f7a6-4488-af8f-c4d3e093805d",
+              "name": "stage",
+              "value": "scoring",
+              "type": "string"
+            },
+            {
+              "id": "4bd61919-a552-4442-abb7-6ae3887026e0",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "adf4bc9f-4ca7-4c94-ae03-cec0ad6a5c41",
+              "name": "reason",
+              "value": "={{ 'scoring_failed: ' + $json._fail_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "9fb2fe83-7b02-42e5-abbd-87ddd4f5b6db",
+              "name": "raw",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2144,
+        -512
+      ],
+      "id": "5f6edcdc-4ac5-4229-81db-9a2086eaa876",
+      "name": "Set Failure Reason"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbcce65c-d927-42d8-ba6d-fad4ff0e5195",
+              "name": "category",
+              "value": "Hot",
+              "type": "string"
+            },
+            {
+              "id": "86e52064-960d-4a05-b02f-02df791caa9b",
+              "name": "created_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "fb7ba7f4-befa-4ef6-8b27-4384b0294785",
+              "name": "run_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2144,
+        -336
+      ],
+      "id": "bc78ac62-e70c-49d5-9bca-86aafc952fb4",
+      "name": "Set Hot Category"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4118b44-ab0e-4fad-a049-885b8a09d4c9",
+              "name": "category",
+              "value": "Warm",
+              "type": "string"
+            },
+            {
+              "id": "abf42c9a-599d-4774-8f94-c941cb886c17",
+              "name": "created_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "0feb0b79-ca3d-4e0e-a65e-a863af1d7a76",
+              "name": "run_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2144,
+        32
+      ],
+      "id": "0837b511-30d8-41f1-b122-ce485fe8f3f2",
+      "name": "Set Warm Category"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ac310420-54a8-4529-a9d6-fd35f61a7375",
+              "name": "category",
+              "value": "Cold",
+              "type": "string"
+            },
+            {
+              "id": "bf79fc28-f867-42a4-8cab-db41cd8cd612",
+              "name": "created_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "d0d99c9d-12f4-4ed6-98b8-20dde71a2391",
+              "name": "run_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2144,
+        -160
+      ],
+      "id": "f79f5414-2c43-4ae9-ad61-81d5da0c9dee",
+      "name": "Set Cold Category"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        2592,
+        -176
+      ],
+      "id": "b2cdd3d8-a32c-4ca4-bc9a-8b4d9979973d",
+      "name": "Merge Categories"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4",
+          "mode": "list",
+          "cachedResultName": "Lead-Management-System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "first_name": "={{ $json.first_name }}",
+            "last_name": "={{ $json.last_name }}",
+            "company": "={{ $json.company }}",
+            "phone": "={{ $json.phone }}",
+            "country": "={{ $json.country }}",
+            "region": "={{ $json.region }}",
+            "company_size": "={{ $json.company_size }}",
+            "source": "={{ $json.source }}",
+            "score": "={{ $json.score }}",
+            "category": "={{ $json.category }}",
+            "created_at": "={{ $json.created_at }}",
+            "run_id": "={{ $json.run_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "region",
+              "displayName": "region",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_size",
+              "displayName": "company_size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2864,
+        -160
+      ],
+      "id": "2f3acf5f-25f3-45fc-9eae-ee48263ec6f9",
+      "name": "Append to Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A1fuKA0UyN7czSDL",
+          "name": "Google Sheets account 101"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4",
+          "mode": "list",
+          "cachedResultName": "Lead-Management-System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1839889694,
+          "mode": "list",
+          "cachedResultName": "Rejected",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit#gid=1839889694"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "logged_at": "={{ $json.logged_at }}",
+            "run_id": "={{ $json.run_id }}",
+            "stage": "scoring",
+            "email": "={{ $json.email }}",
+            "reason": "={{ $json.reason }}",
+            "raw": "={{ $json.raw }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "logged_at",
+              "displayName": "logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "raw",
+              "displayName": "raw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2864,
+        -512
+      ],
+      "id": "9aa9a74e-82c6-49c1-ada1-80559a8c4cde",
+      "name": "Append Failed Rows",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A1fuKA0UyN7czSDL",
+          "name": "Google Sheets account 101"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        3408,
+        -464
+      ],
+      "id": "4e7c75f8-d4c2-4168-88c9-048b861af920",
+      "name": "Outcomes"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst safe = name => {\n  try {\n    return $(name).all().map(i => i.json);\n  } catch (e) {\n    return [];\n  }\n};\n\nconst saved = safe('Append to Leads');\nconst pre = safe('Append Rejected Rows');\nconst failed = safe('Append Failed Rows');\n\nconst count = cat =>\n  saved.filter(r => r.category === cat).length;\n\nconst s = {\n  run_id: $execution.id,\n  received: $('Unpack Leads').all().length,\n  saved: saved.length,\n  duplicates: pre.filter(r =>\n    String(r.reason).startsWith('duplicate')\n  ).length,\n  invalid: pre.filter(r =>\n    String(r.reason).startsWith('invalid')\n  ).length,\n  failed: failed.length,\n  hot: count('Hot'),\n  warm: count('Warm'),\n  cold: count('Cold'),\n};\n\ns.accounted =\n  s.saved +\n  s.duplicates +\n  s.invalid +\n  s.failed;\n\nif (s.accounted !== s.received) {\n  throw new Error(\n    `Count mismatch: received ${s.received}, accounted for ${s.accounted}`\n  );\n}\n\ns.top_hot = saved\n  .filter(r => r.category === 'Hot')\n  .sort((a, b) => Number(b.score) - Number(a.score))\n  .slice(0, 5)\n  .map(r =>\n    `${r.first_name} ${r.last_name} (${r.company}, ${r.score})`\n  )\n  .join('; ');\n\nreturn [{ json: s }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        -448
+      ],
+      "id": "d6a46015-dc96-42f0-ac3a-62ce962a5220",
+      "name": "Build Summary"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b06e93f4-d2d7-4aa3-add6-3517ac902ba3",
+              "name": "title",
+              "value": "={{ 'Lead run ' + $json.run_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a9c0b868-4ba3-486a-826c-7f205472bba4",
+              "name": "message",
+              "value": "={{ 'Received ' + $json.received + ' | Saved ' + $json.saved + ' (Hot ' + $json.hot + ', Warm ' + $json.warm + ', Cold ' + $json.cold + ') | Duplicates ' + $json.duplicates + ' | Invalid ' + $json.invalid + ' | Failed ' + $json.failed + '. Top hot: ' + $json.top_hot }}",
+              "type": "string"
+            },
+            {
+              "id": "29447492-6787-44b7-b09b-061a3d40ab8b",
+              "name": "level",
+              "value": "={{ $json.failed > 0 ? 'warning' : 'ok' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4096,
+        -448
+      ],
+      "id": "8a601035-0d36-4246-b8b2-cce99533c3b0",
+      "name": "Format Message"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "E7PQAty0CgSsVBdW",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/E7PQAty0CgSsVBdW",
+          "cachedResultName": "SUB - Notify and Log"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        4384,
+        -448
+      ],
+      "id": "45e1918d-a898-4010-8498-2e221a5c3a99",
+      "name": "Call Notify and Log"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $('Build Summary').item.json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        4608,
+        -448
+      ],
+      "id": "66084c6e-a3eb-4bb8-a34b-ff2bf4db7555",
+      "name": "Respond Summary"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond 400": {
+      "main": [
+        [
+          {
+            "node": "Unpack Leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unpack Leads": {
+      "main": [
+        [
+          {
+            "node": "Validate and Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and Normalize": {
+      "main": [
+        [
+          {
+            "node": "Get Existing Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing Leads": {
+      "main": [
+        [
+          {
+            "node": "Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedupe": {
+      "main": [
+        [
+          {
+            "node": "Route by Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Status": {
+      "main": [
+        [
+          {
+            "node": "Set Reject Reason",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Reject Reason": {
+      "main": [
+        [
+          {
+            "node": "Append Rejected Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Route by Category",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lookup Region",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Region": {
+      "main": [
+        [
+          {
+            "node": "Attach Region",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Region": {
+      "main": [
+        [
+          {
+            "node": "Score Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Lead": {
+      "main": [
+        [
+          {
+            "node": "Attach Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Score": {
+      "main": [
+        [
+          {
+            "node": "Wait Between Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Between Batches": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Category": {
+      "main": [
+        [
+          {
+            "node": "Set Failure Reason",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Hot Category",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Cold Category",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Warm Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Failure Reason": {
+      "main": [
+        [
+          {
+            "node": "Append Failed Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Cold Category": {
+      "main": [
+        [
+          {
+            "node": "Merge Categories",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Set Warm Category": {
+      "main": [
+        [
+          {
+            "node": "Merge Categories",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Set Hot Category": {
+      "main": [
+        [
+          {
+            "node": "Merge Categories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Categories": {
+      "main": [
+        [
+          {
+            "node": "Append to Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Failed Rows": {
+      "main": [
+        [
+          {
+            "node": "Outcomes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Append Rejected Rows": {
+      "main": [
+        [
+          {
+            "node": "Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Leads": {
+      "main": [
+        [
+          {
+            "node": "Outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Build Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Summary": {
+      "main": [
+        [
+          {
+            "node": "Format Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Message": {
+      "main": [
+        [
+          {
+            "node": "Call Notify and Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Notify and Log": {
+      "main": [
+        [
+          {
+            "node": "Respond Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "8Kj2ggheuv8t615r",
+    "executionTimeout": -1,
+    "redactCallerExecutions": true
+  },
+  "versionId": "32e681a5-799e-438f-ad0e-4ebfedb70e96",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "649459bbac320f994c5774f795d79b35f65db9585c78a2d6292136880fa583a1"
+  },
+  "nodeGroups": [],
+  "id": "dGGYr5BszJZQxUFT",
+  "tags": []
+}

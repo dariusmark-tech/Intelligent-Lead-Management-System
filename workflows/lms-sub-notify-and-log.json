@@ -1,0 +1,174 @@
+{
+  "name": "SUB - Notify and Log",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "message"
+            },
+            {
+              "name": "level"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "48ef1561-94f8-4ea3-92f5-340733da6ebe",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ '**' + $json.title + '** (' + $json.level + ')\\n' + $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3e3ee1f9-8d0e-4673-b5ff-ac77c361eea1",
+      "name": "Discord",
+      "webhookId": "6cc583a0-4579-4cd9-9988-973400f83f73",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "MLuWPoPVoIQTrVWN",
+          "name": "Discord - Lead Management"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4",
+          "mode": "list",
+          "cachedResultName": "Lead-Management-System",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 120084166,
+          "mode": "list",
+          "cachedResultName": "Run_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bnVS-OcpomM_nds8WFKHLwaFktoPwCyF40W3PXfZJg4/edit#gid=120084166"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "level": "={{ $('When Executed by Another Workflow').item.json.level }}",
+            "title": "={{ $('When Executed by Another Workflow').item.json.title }}",
+            "message": "={{ $('When Executed by Another Workflow').item.json.message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c44570bb-7769-4caa-8a89-39d2f920a33e",
+      "name": "Append to Run_Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "A1fuKA0UyN7czSDL",
+          "name": "Google Sheets account 101"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord": {
+      "main": [
+        [
+          {
+            "node": "Append to Run_Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "02ff0430-04d2-4d9a-bec8-68be0bb638ae",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "649459bbac320f994c5774f795d79b35f65db9585c78a2d6292136880fa583a1"
+  },
+  "nodeGroups": [],
+  "id": "E7PQAty0CgSsVBdW",
+  "tags": []
+}
